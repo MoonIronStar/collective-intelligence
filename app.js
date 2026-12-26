@@ -35,6 +35,10 @@
     return el("div", {}, row, reasons, note);
   }
 
+  const basis = i => el("div", { class: "why" },
+    el("p", {}, "依据：" + i.status + (i.sources.length ? "（以下链接尚未读原文确认）" : "（暂无来源）")),
+    ...i.sources.map(s => el("p", {}, el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer" }, s.name))));
+
   function listView() {
     const items = visible(), shown = expanded ? items : items.slice(0, 7);
     app.append(
@@ -49,6 +53,7 @@
           level(i),
           el("p", { class: "instead" }, "改成：" + i.instead),
           open === i.id && el("p", { class: "why" }, "后果：" + i.why),
+          open === i.id && basis(i),
           open === i.id && voteRow(i))))),
       items.length > shown.length && el("button", { class: "more", onclick: () => { expanded = true; render(); } }, `展开其余 ${items.length - shown.length} 条`),
       el("div", { class: "bar" }, el("button", { class: "primary", onclick: start }, "出发前过一遍"))
