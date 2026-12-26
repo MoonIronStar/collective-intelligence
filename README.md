@@ -1,1 +1,8 @@
-# collective-intelligence
+# Collective Intelligence · 别踩
+
+做一件事之前，花 30 秒看看别人栽在哪。
+
+- [产品需求文档](docs/PRD.md)
+- 可点击原型：“坐飞机”清单。用浏览器打开 `index.html`，无需安装和构建。
+
+原型说明：清单内容是编辑整理的初稿，依据尚未逐条核对；没有任何票数，表态只存在你自己的浏览器里。

@@ -1,0 +1,29 @@
+:root { --bg:#faf6ef; --ink:#23201c; --quiet:#6f675c; --line:#e4dccd; --red:#b93a24; --on-red:#fff; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1a1815; --ink:#eee8dd; --quiet:#aaa194; --line:#38332c; --red:#ee7a60; --on-red:#1a1815; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+main { max-width:520px; margin:0 auto; padding:24px 20px 120px; }
+h1, h2, .num { font-family:"Songti SC", "Noto Serif CJK SC", Georgia, serif; }
+h1 { font-size:34px; line-height:1.25; margin:0 0 4px; }
+.meta, .why { color:var(--quiet); font-size:14px; margin:0; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin:16px 0 8px; }
+button { font:inherit; color:inherit; background:none; border:1px solid var(--line); border-radius:999px; padding:8px 14px; min-height:44px; cursor:pointer; }
+button[aria-pressed="true"] { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+ol { list-style:none; margin:0; padding:0; }
+li { display:grid; grid-template-columns:36px 1fr; gap:8px; padding:18px 0; border-bottom:1px solid var(--line); }
+.num { font-size:26px; line-height:1.2; color:var(--quiet); }
+.dont { display:block; width:100%; text-align:left; border:0; border-radius:0; padding:0; min-height:0; font-size:18px; font-weight:600; }
+.level { font-size:13px; color:var(--quiet); }
+.level.danger { color:var(--red); font-weight:600; }
+.instead { margin:4px 0; }
+.votes { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+.votes button { font-size:14px; padding:4px 12px; }
+.more { width:100%; margin-top:16px; }
+.bar { position:fixed; left:0; right:0; bottom:0; padding:12px 20px calc(12px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line); }
+.primary { display:block; width:100%; max-width:480px; margin:0 auto; background:var(--red); border-color:var(--red); color:var(--on-red); font-weight:600; }
+.card { min-height:52vh; display:flex; flex-direction:column; justify-content:center; touch-action:pan-y; }
+.card h2 { font-size:28px; line-height:1.4; margin:8px 0; }
+.strike { background:linear-gradient(var(--red), var(--red)) left 55% / 0 3px no-repeat; transition:background-size .2s; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+.done .strike { background-size:100% 3px; }
+.actions { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+@media (prefers-reduced-motion: reduce) { .strike { transition:none; } }
