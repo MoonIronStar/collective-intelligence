@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>4 到点提醒</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&display=swap">
+<style>body{margin:0} a{color:#221F1A} a:hover{color:#B93A24}</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FAF6EF; color: #221F1A; font-family: 'Noto Sans SC', sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 24px 0"><button type="button" style="min-height: 44px; border: 0; background: none; padding: 0; font-family: inherit; font-size: 15px; color: #6B645A">‹ 清单</button><span style="font-size: 15px; color: #6B645A"></span></div><div style="padding: 8px 24px 0; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-family: 'Noto Serif SC', serif; font-weight: 900; font-size: 28px; line-height: 1.3">只在该做的时候<br>叫你</h1>
+<div><label style="display: flex; gap: 14px; align-items: center; min-height: 60px; border-bottom: 1px solid #E4DCCD"><input type="checkbox" checked style="width: 22px; height: 22px; accent-color: #221F1A; flex: none"><span><span style="display: block; font-weight: 500">周一 20:00</span><span style="display: block; font-size: 14px; color: #6B645A">查护照和签证</span></span></label><label style="display: flex; gap: 14px; align-items: center; min-height: 60px; border-bottom: 1px solid #E4DCCD"><input type="checkbox" checked style="width: 22px; height: 22px; accent-color: #221F1A; flex: none"><span><span style="display: block; font-weight: 500">周四 20:00</span><span style="display: block; font-size: 14px; color: #6B645A">充电宝、药、娃的换洗</span></span></label><label style="display: flex; gap: 14px; align-items: center; min-height: 60px; border-bottom: 1px solid #E4DCCD"><input type="checkbox" checked style="width: 22px; height: 22px; accent-color: #221F1A; flex: none"><span><span style="display: block; font-weight: 500">周五 出发前 3 小时</span><span style="display: block; font-size: 14px; color: #6B645A">液体分装、值机时间</span></span></label></div>
+<div style="font-size: 13px; color: #6B645A; letter-spacing: 1px">提醒长这样</div>
+<div style="background: #2B2823; color: #FAF6EF; border-radius: 18px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; font-size: 13px; color: #CFC6B5"><span>日历</span><span>周四 20:00</span></div>
+<div style="font-weight: 700">明天飞东京，装包前看 3 件</div>
+<div style="font-size: 14px">充电宝随身带 · 药放随身包 · 娃的换洗</div></div>
+</div>
+<div style="margin-top: auto; padding: 0 24px 24px; display: flex; flex-direction: column; gap: 10px">
+<button type="button" style="min-height: 52px; border-radius: 26px; font-family: inherit; font-size: 16px; font-weight: 500; padding: 0 20px; background: #221F1A; color: #FAF6EF; border: 1px solid #221F1A; ">加到手机日历</button>
+<div style="font-size: 13px; color: #6B645A; text-align: center">在微信里打开的话，先点右上角“在浏览器打开”</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

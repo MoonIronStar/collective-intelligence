@@ -3,6 +3,7 @@
 做一件事之前，花 30 秒看看别人栽在哪。
 
 - [产品需求文档](docs/PRD.md)
+- [版本记录](docs/versions/README.md)
 - 站点地址（开启 GitHub Pages 后生效）：<https://moonironstar.github.io/collective-intelligence/>
 
 ## 现状（内容版试用）
