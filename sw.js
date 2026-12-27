@@ -1,5 +1,5 @@
 // 由 scripts/build.mjs 生成，请勿手改
-const CACHE = "biecai-9c9bb7d1892c";
+const CACHE = "biecai-bf49965ba631";
 const ASSETS = ["./","index.html","style.css","app.js","vendor/qrcode.js","data/core.js","data/travel.js","data/kitchen.js","data/sport.js","manifest.webmanifest","icon.svg","l/flight.html","l/rail.html","l/abroad.html","l/drive.html","l/hotel.html","l/carrent.html","l/tour.html","l/microwave.html","l/gas.html","l/frying.html","l/pressure.html","l/fridge.html","l/leftover.html","l/board.html","l/strip.html","l/foodtox.html","l/tennis.html","l/running.html","l/hotweather.html","l/swim.html","l/winterswim.html","l/ski.html","l/ice.html","l/hiking.html","l/gym.html","l/cycling.html"];
 // 联网时取最新内容（规定类信息要能及时更正），超时或断网时用缓存
 self.addEventListener("install", e => {

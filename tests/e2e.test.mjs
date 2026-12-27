@@ -299,3 +299,19 @@ test("直接双击打开 index.html（file://）也能用", () => withPage({}, a
   await page.locator("canvas").waitFor();
   assert.equal(await page.getByRole("button", { name: "复制链接" }).count(), 0);
 }));
+
+test("任何页面都不把空值写成文字", () => withPage({}, async page => {
+  const check = async hash => {
+    await page.goto(base + hash);
+    await page.locator("h1, .card").first().waitFor();
+    assert.doesNotMatch(await page.locator("body").innerText(), /(^|\n)\s*(null|undefined|false|NaN)|\[object /, hash);
+  };
+  await check("#/");
+  await check("#/submit");
+  await check("#/nope");
+  for (const l of BC.lists) {
+    await check("#/list/" + l.id);
+    await check("#/list/" + l.id + "/run");
+    await check("#/submit?list=" + l.id);
+  }
+}));

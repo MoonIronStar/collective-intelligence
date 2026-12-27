@@ -36,6 +36,8 @@
     n.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
     return n;
   };
+  // 原生 append 会把 null 写成文字，页面内容一律经这里挂载
+  const mount = (...kids) => app.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false));
   const link = (href, text, cls) => el("a", { href, class: cls }, text);
   const levelTag = i => el("span", { class: "level" + (i.level === "危险" ? " danger" : "") }, "代价：" + i.level);
 
@@ -126,7 +128,7 @@
     const fill = () => results.replaceChildren(...homeBody().flat().filter(Boolean));
     const input = el("input", { type: "search", "data-key": "search", "aria-label": "搜索清单和坑", placeholder: "你接下来要做什么？", value: state.query, enterkeyhint: "search", oninput: e => { state.query = e.target.value; fill(); } });
     fill();
-    app.append(
+    mount(
       el("h1", { tabindex: "-1" }, "别踩"),
       el("p", { class: "meta" }, "做一件事之前，花 30 秒看看别人栽在哪。"),
       input, results,
@@ -159,7 +161,7 @@
     const items = visible(l, state.tag);
     const openIndex = items.findIndex(i => i.id === state.open);
     const shown = state.expanded || openIndex >= 7 ? items : items.slice(0, 7);
-    app.append(
+    mount(
       el("nav", { class: "top" }, link("#/", "‹ " + scene.name), el("button", { "data-key": "share", "aria-expanded": String(state.share), onclick: () => { state.share = !state.share; render(); } }, "分享")),
       el("h1", { tabindex: "-1" }, l.title, el("br"), "别踩这些坑"),
       el("p", { class: "meta" }, `${items.length} 条 · 编辑整理，等你验证 · ${l.updated} 更新`),
@@ -261,7 +263,7 @@
     document.title = `过一遍 · ${l.title} · 别踩`;
     if (run.at >= run.items.length) {
       const skipped = run.items.length - run.kept;
-      app.append(el("nav", { class: "top" }, quit),
+      mount(el("nav", { class: "top" }, quit),
         el("div", { class: "card" },
           el("h1", { tabindex: "-1" }, run.kept ? `这 ${run.kept} 个坑，你心里有数了。` : "这次没有要记的坑。"),
           el("p", { class: "why" }, skipped ? `另有 ${skipped} 条与你无关。` : "一路顺利。"),
@@ -284,7 +286,7 @@
       el("h1", {}, el("span", { class: "strike" }, i.dont)),
       el("p", {}, "改成：" + i.instead),
       el("p", { class: "why" }, i.why));
-    app.append(el("nav", { class: "top" }, quit), card,
+    mount(el("nav", { class: "top" }, quit), card,
       el("p", { class: "why center" }, "右划记住，左划无关"),
       el("div", { class: "bar" }, el("div", { class: "actions" },
         el("button", { "data-key": "skip", onclick: () => answer(false) }, "跟我无关"),
@@ -335,7 +337,7 @@
       app.querySelector("[role=status]").textContent = storageOk ? "记下了（只在本机，还没有提交给任何人）。" : "记下了，但浏览器不允许保存，请现在就复制或下载。";
     };
     fillSim(); fillList();
-    app.append(
+    mount(
       el("nav", { class: "top" }, link(l ? "#/list/" + l.id : "#/", "‹ 返回")),
       el("h1", { tabindex: "-1" }, "你在哪件事上吃过亏？"),
       el("p", { class: "why" }, "本站没有服务器：写下的内容只存在你的设备上，不会自动提交。想让别人看到，请复制或下载后发给邀请你试用的人。别写姓名、电话等个人信息。"),
@@ -348,7 +350,7 @@
   }
 
   function notFound() {
-    app.append(el("h1", { tabindex: "-1" }, "没有这张清单"), el("p", {}, link("#/", "回首页")));
+    mount(el("h1", { tabindex: "-1" }, "没有这张清单"), el("p", {}, link("#/", "回首页")));
   }
 
   function render() {
