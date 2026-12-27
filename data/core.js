@@ -7,6 +7,9 @@
     scenes: [
       { id: "life", name: "落地与生活", action: "办事前过一遍" },
       { id: "travel", name: "出行", action: "出发前过一遍" },
+      { id: "money", name: "网络与消费", action: "下手前过一遍" },
+      { id: "family", name: "老人与孩子", action: "在家过一遍" },
+      { id: "health", name: "健康与急救", action: "先过一遍" },
       { id: "kitchen", name: "厨房与居家", action: "开火前过一遍" },
       { id: "sport", name: "运动与户外", action: "开练前过一遍" }
     ],
