@@ -137,3 +137,21 @@
 - 改成：用官方 VEVO 查当前有效签证的条件和到期日。
 - 来源：[内政部：查签证条件](https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions)
 - 发到群里问一句：有没有差点违反签证条件的经历？
+
+## 16. 找二房东分租，押金超过 4 周房租别直接给
+
+*租房 · 新州*
+
+- 为什么：新州规定，分租时二房东（head tenant）收的押金不得超过 4 周租金，收到后 10 天内交给 NSW Fair Trading，不能放在自己账户里。
+- 改成：让对方用 Rental Bonds Online 邀请你缴押金。
+- 来源：[新州政府：合租与分租](https://www.nsw.gov.au/housing-and-construction/rules/sharing-a-residential-rental-property)
+- 发到群里问一句：第一次分租房，押金是怎么给的、拿回来了吗？
+
+## 17. 紫外线到 3 别不防晒
+
+*户外*
+
+- 为什么：澳大利亚癌症协会：紫外线指数 3 及以上时就可能损伤皮肤、导致皮肤癌。
+- 改成：长袖、SPF50 或 50+ 防晒霜、宽檐帽、阴凉处、墨镜；防晒霜每两小时补一次。
+- 来源：[Cancer Council：UV 指数](https://www.cancer.org.au/save-your-skin/uv-low-down)、[防晒做法](https://www.cancer.org.au/save-your-skin/sun-protection-easier-than-you-think)
+- 发到群里问一句：来澳洲后第一次被晒伤是什么情形？
