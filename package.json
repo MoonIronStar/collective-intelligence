@@ -1,0 +1,14 @@
+{
+  "name": "biecai",
+  "private": true,
+  "description": "别踩：生活场景避坑清单（纯静态）",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/data.test.mjs tests/e2e.test.mjs",
+    "check:links": "node scripts/check-links.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode-generator": "^1.4.4"
+  }
+}
