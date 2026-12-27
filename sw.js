@@ -1,6 +1,6 @@
 // 由 scripts/build.mjs 生成，请勿手改
-const CACHE = "biecai-bf49965ba631";
-const ASSETS = ["./","index.html","style.css","app.js","vendor/qrcode.js","data/core.js","data/travel.js","data/kitchen.js","data/sport.js","manifest.webmanifest","icon.svg","l/flight.html","l/rail.html","l/abroad.html","l/drive.html","l/hotel.html","l/carrent.html","l/tour.html","l/microwave.html","l/gas.html","l/frying.html","l/pressure.html","l/fridge.html","l/leftover.html","l/board.html","l/strip.html","l/foodtox.html","l/tennis.html","l/running.html","l/hotweather.html","l/swim.html","l/winterswim.html","l/ski.html","l/ice.html","l/hiking.html","l/gym.html","l/cycling.html"];
+const CACHE = "biecai-7c228e43d6fe";
+const ASSETS = ["./","index.html","style.css","app.js","vendor/qrcode.js","data/core.js","data/travel.js","data/kitchen.js","data/sport.js","data/au.js","data/basics.js","manifest.webmanifest","icon.svg","l/flight.html","l/rail.html","l/abroad.html","l/drive.html","l/tour.html","l/running.html","l/auentry.html","l/audrive.html","l/aurent.html","l/aubeach.html","l/ausun.html","l/auhome.html","l/ausafe.html","l/foodsafe.html","l/burns.html","l/mush.html","l/tennisbasic.html","l/workout.html","l/cold.html"];
 // 联网时取最新内容（规定类信息要能及时更正），超时或断网时用缓存
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: "reload" })))).then(() => self.skipWaiting()));

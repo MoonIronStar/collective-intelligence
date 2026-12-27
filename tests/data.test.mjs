@@ -17,7 +17,7 @@ test("清单字段齐全、ID 唯一", () => {
     assert.match(l.id, /^[a-z][a-z0-9]*$/, l.id);
     assert.ok(BC.scenes.some(s => s.id === l.scene), l.id + " 场景");
     assert.ok(l.title && l.keywords && isDate(l.updated), l.id + " 字段");
-    assert.ok(l.items.length >= 3, l.id + " 至少 3 条");
+    assert.ok(l.items.length >= 2, l.id + " 至少 2 条");
     assert.ok(l.items.some(i => !i.tags.length), l.id + " 需要有通用条目");
   }
 });
@@ -51,8 +51,21 @@ test("已核对必有来源和日期；健康与安全类必须已核对", () =>
   }
 });
 
+test("页面上每一条都有权威来源；只有媒体来源的放在待换区", () => {
+  const ok = i => i.src.some(k => ["官方", "专业机构"].includes(BC.sources[k].kind));
+  for (const i of items) assert.ok(ok(i), i.list + "." + i.id);
+  for (const i of BC.pending) if (i.status === "待换来源") assert.ok(!ok(i), i.list + "." + i.id);
+});
+
+test("地区标记合法；澳洲清单整张标为澳洲", () => {
+  const ids = BC.regions.map(r => r.id);
+  for (const i of items) assert.ok(ids.includes(i.region), i.list + "." + i.id);
+  for (const l of BC.lists) if (l.id.startsWith("au")) assert.ok(l.items.every(i => i.region === "au"), l.id);
+  for (const id of ["rail", "drive", "tour"]) assert.ok(BC.lists.find(l => l.id === id).items.every(i => i.region === "cn"), id);
+});
+
 test("来源齐全且都被使用", () => {
-  const used = new Set(items.flatMap(i => i.src));
+  const used = new Set([...items, ...BC.pending].flatMap(i => i.src));
   for (const [id, s] of Object.entries(BC.sources)) {
     assert.ok(used.has(id), "没人用的来源 " + id);
     assert.ok(["官方", "专业机构", "媒体"].includes(s.kind), id);

@@ -12,11 +12,12 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 
 function page(BC, l) {
   const shell = read("index.html");
-  const desc = `${l.title}别踩这些坑：${l.items.slice(0, 3).map(i => i.dont).join("；")}`;
+  const tagOf = i => i.region === "all" ? "" : " · 适用：" + BC.regions.find(r => r.id === i.region).name;
+  const desc = `${l.title}别踩这些坑：${l.items.filter(i => i.region === l.items[0].region).slice(0, 3).map(i => i.dont).join("；")}`;
   const body = `<h1>${esc(l.title)}<br>别踩这些坑</h1>
 <p class="meta">${l.items.length} 条 · 编辑整理，对照来源原文，未经人工审核 · ${l.updated} 更新</p>
 <ol>
-${l.items.map((i, n) => `<li><span class="num">${n + 1}</span><div><h2>${esc(i.dont)}</h2><p class="level">代价：${esc(i.level)}${i.tags.map(t => " · " + esc(t)).join("")}</p><p>改成：${esc(i.instead)}</p><p class="why">后果：${esc(i.why)}</p><p class="why">来源：${i.src.map(id => `<a href="${esc(BC.sources[id].url)}" rel="noopener noreferrer">${esc(BC.sources[id].name)}</a>`).join("；")}</p></div></li>`).join("\n")}
+${l.items.map((i, n) => `<li><span class="num">${n + 1}</span><div><h2>${esc(i.dont)}</h2><p class="level">代价：${esc(i.level)}${i.tags.map(t => " · " + esc(t)).join("")}${esc(tagOf(i))}</p><p>改成：${esc(i.instead)}</p><p class="why">后果：${esc(i.why)}</p><p class="why">来源：${i.src.map(id => `<a href="${esc(BC.sources[id].url)}" rel="noopener noreferrer">${esc(BC.sources[id].name)}</a>`).join("；")}</p></div></li>`).join("\n")}
 </ol>
 <p><a href="index.html">回首页</a></p>`;
   return shell

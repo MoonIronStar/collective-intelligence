@@ -22,7 +22,20 @@
   let votes = load("biecai:votes", {}); if (!isObj(votes)) votes = {};
   let drafts = load("biecai:drafts", []); if (!Array.isArray(drafts)) drafts = [];
 
-  const listById = id => BC.lists.find(l => l.id === id);
+  // ---- 地区：只显示“通用 + 所选地区”，不同地区的规定不混在一起 ----
+  const isRegion = r => BC.regions.some(x => x.id === r);
+  function guessRegion() {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    if (zone.startsWith("Australia/")) return "au";
+    if (["Asia/Shanghai", "Asia/Chongqing", "Asia/Harbin", "Asia/Urumqi"].includes(zone)) return "cn";
+    return "all";
+  }
+  let region = load("biecai:region", null); if (!isRegion(region)) region = guessRegion();
+  const setRegion = r => { region = r; store("biecai:region", r); };
+  const regionName = id => BC.regions.find(r => r.id === id).name;
+  const inRegion = i => i.region === "all" || i.region === region;
+  const lists = () => BC.lists.map(l => ({ ...l, items: l.items.filter(inRegion) })).filter(l => l.items.length);
+  const listById = id => lists().find(l => l.id === id);
   const sceneById = id => BC.scenes.find(s => s.id === id);
   const key = (l, i) => l.id + "." + i.id;
 
@@ -64,17 +77,17 @@
   function search(q) {
     const n = norm(q);
     if (!n) return { lists: [], items: [] };
-    const lists = BC.lists.filter(l => norm(l.title + l.keywords).includes(n) || n.includes(norm(l.title)));
+    const hits = lists().filter(l => norm(l.title + l.keywords).includes(n) || n.includes(norm(l.title)));
     const items = [];
-    for (const l of BC.lists) for (const i of l.items) if (norm(i.dont + i.why + i.instead).includes(n)) items.push([l, i]);
-    return { lists, items };
+    for (const l of lists()) for (const i of l.items) if (norm(i.dont + i.why + i.instead).includes(n)) items.push([l, i]);
+    return { lists: hits, items };
   }
   const grams = s => { const t = norm(s).replace(/[，。、别不要了的]/g, ""); const g = new Set(); for (let i = 0; i < t.length - 1; i++) g.add(t.slice(i, i + 2)); return g; };
   function similar(text) {
     const g = grams(text);
     if (!g.size) return [];
     const scored = [];
-    for (const l of BC.lists) for (const i of l.items) {
+    for (const l of lists()) for (const i of l.items) {
       const h = grams(l.title + i.dont + i.why);
       let hit = 0; for (const x of g) if (h.has(x)) hit++;
       if (hit >= Math.min(2, g.size)) scored.push([hit, l, i]);
@@ -91,7 +104,8 @@
   function seasons(now = new Date()) {
     const d = now.toISOString().slice(0, 10), m = now.getUTCMonth() + 1, out = [];
     if (d <= "2027-02-23") out.push(["春节出行（春节是 2027 年 2 月 6 日）", ["rail", "flight", "drive"]]);
-    if (m >= 11 || m <= 2) out.push(["冰雪季", ["ski", "ice", "winterswim"]]);
+    if (region === "au") { if (m >= 12 || m <= 3) out.push(["澳洲夏天", ["aubeach", "ausun"]]); }
+    else if (m >= 11 || m <= 2) out.push(["冰雪季", ["ski", "ice", "winterswim"]]);
     if (m === 1) out.push(["一月网球季", ["tennis"]]);
     return out;
   }
@@ -115,11 +129,13 @@
         r.items.length ? el("section", {}, el("h2", {}, `相关的坑（${r.items.length}）`), el("ul", { class: "rows" }, r.items.slice(0, 20).map(itemLink))) : null
       ];
     }
+    const all = lists();
     return [
-      seasons().map(([name, ids]) => el("section", { class: "season" }, el("h2", {}, name),
-        el("div", { class: "chips" }, ids.map(listById).filter(Boolean).map(l => link("#/list/" + l.id, l.title, "chip"))))),
-      BC.scenes.map(s => el("section", {}, el("h2", {}, s.name),
-        el("ul", { class: "rows" }, BC.lists.filter(l => l.scene === s.id).map(listLink))))
+      seasons().map(([name, ids]) => [name, ids.map(listById).filter(Boolean)]).filter(([, ls]) => ls.length)
+        .map(([name, ls]) => el("section", { class: "season" }, el("h2", {}, name),
+          el("div", { class: "chips" }, ls.map(l => link("#/list/" + l.id, l.title, "chip"))))),
+      BC.scenes.map(s => [s, all.filter(l => l.scene === s.id)]).filter(([, ls]) => ls.length)
+        .map(([s, ls]) => el("section", {}, el("h2", {}, s.name), el("ul", { class: "rows" }, ls.map(listLink))))
     ];
   }
 
@@ -131,6 +147,8 @@
     mount(
       el("h1", { tabindex: "-1" }, "别踩"),
       el("p", { class: "meta" }, "做一件事之前，花 30 秒看看别人栽在哪。"),
+      el("div", { class: "chips", role: "group", "aria-label": "你在哪里" }, BC.regions.map(r =>
+        el("button", { "data-key": "region" + r.id, "aria-pressed": String(region === r.id), onclick: () => { setRegion(r.id); state.list = null; render(); } }, r.name))),
       input, results,
       el("footer", {},
         el("p", {}, link("#/submit", "我踩过一个坑")),
@@ -164,7 +182,7 @@
     mount(
       el("nav", { class: "top" }, link("#/", "‹ " + scene.name), el("button", { "data-key": "share", "aria-expanded": String(state.share), onclick: () => { state.share = !state.share; render(); } }, "分享")),
       el("h1", { tabindex: "-1" }, l.title, el("br"), "别踩这些坑"),
-      el("p", { class: "meta" }, `${items.length} 条 · 编辑整理，等你验证 · ${l.updated} 更新`),
+      el("p", { class: "meta" }, `${items.length} 条 · ${region === "all" ? "通用" : "通用 + " + regionName(region)} · 编辑整理，等你验证 · ${l.updated} 更新`),
       state.share ? sharePanel(l) : null,
       tags.length ? el("div", { class: "chips", role: "group", "aria-label": "按情境筛选" }, [null, ...tags].map(t =>
         el("button", { "data-key": "tag" + t, "aria-pressed": String(state.tag === t), onclick: () => { state.tag = t; state.expanded = false; state.open = null; render(); } }, t || "通用"))) : null,
@@ -182,7 +200,7 @@
   }
 
   // ---- 分享图 ----
-  const pageUrl = l => /^https?:$/.test(location.protocol) ? new URL(`l/${l.id}.html`, document.baseURI).href : null;
+  const pageUrl = l => /^https?:$/.test(location.protocol) ? new URL(`l/${l.id}.html${region === "all" ? "" : "?r=" + region}`, document.baseURI).href : null;
 
   function wrap(ctx, text, width) {
     const lines = [""];
@@ -222,7 +240,7 @@
     }
     x.fillStyle = "#b93a24"; x.font = `bold 44px ${serif}`; x.fillText("别踩", P, H - 210);
     x.fillStyle = "#6f675c"; x.font = `28px ${sans}`;
-    x.fillText("编辑整理 · 未经人工审核", P, H - 140);
+    x.fillText(`适用：${region === "all" ? "通用" : "通用 + " + regionName(region)} · 未经人工审核`, P, H - 140);
     x.fillText(`更新于 ${l.updated}，规定以最新公告为准`, P, H - 96);
     return c;
   }
@@ -358,6 +376,13 @@
     const r = route(), [page, id, sub] = r.parts;
     const changed = r.hash !== lastHash;
     if (changed) {
+      // 打开的清单或条目不属于当前地区时，切到它所在的地区
+      const full = page === "list" ? BC.lists.find(l => l.id === id) : null;
+      if (full) {
+        const wanted = sub && full.items.find(i => i.id === sub);
+        if (wanted && !inRegion(wanted)) setRegion(wanted.region);
+        else if (!full.items.some(inRegion)) setRegion(full.items[0].region);
+      }
       const l = page === "list" ? listById(id) : null;
       if (l) {
         if (state.list !== l.id) Object.assign(state, { list: l.id, tag: null, expanded: false, open: null, share: false, run: null });
@@ -389,6 +414,9 @@
     render.booted = true;
   }
 
+  // 分享链接带的地区优先于本机记录
+  const shared = new URLSearchParams(location.search).get("r");
+  if (isRegion(shared)) setRegion(shared);
   addEventListener("hashchange", render);
   addEventListener("keydown", e => {
     if (!state.run || e.target.matches("input, textarea")) return;

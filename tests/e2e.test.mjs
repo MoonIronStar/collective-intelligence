@@ -51,8 +51,8 @@ async function swipe(page, context, dx, dy = 0) {
 
 test("首页：场景分类、清单入口、不显示任何票数", () => withPage({}, async page => {
   await page.goto(base);
-  for (const s of BC.scenes) await page.getByRole("heading", { name: s.name, exact: true }).waitFor();
-  assert.ok(await page.locator(".rows a").count() >= BC.lists.length);
+  for (const s of BC.scenes.filter(x => BC.lists.some(l => l.scene === x.id && l.items.some(i => i.region === "all")))) await page.getByRole("heading", { name: s.name, exact: true }).waitFor();
+  assert.equal(await page.locator(".rows a").count(), BC.lists.filter(l => l.items.some(i => i.region === "all")).length);
   assert.doesNotMatch(await page.locator("body").innerText(), /\d+\s*人|票/);
   await noOverflow(page);
 }));
@@ -78,18 +78,20 @@ test("搜不到：许愿只存本机，明说不会自动提交", () => withPage
   assert.equal(d[0].kind, "wish");
 }));
 
-test("清单页：危险排最前、默认 7 条、展开、情境筛选", () => withPage({}, async page => {
+test("清单页：危险排最前、默认最多 7 条、展开、情境筛选", () => withPage({ timezoneId: "UTC" }, async page => {
   const flight = BC.lists.find(l => l.id === "flight");
+  const shown = flight.items.filter(i => i.region === "all");
+  const count = () => page.locator("ol > li").count();
+  const expand = async () => { const b = page.getByRole("button", { name: /展开其余/ }); if (await b.count()) await b.click(); };
   await page.goto(base + "#/list/flight");
-  assert.equal(await page.locator("ol > li").count(), 7);
+  const general = shown.filter(i => !i.tags.length).length;
+  assert.equal(await count(), Math.min(7, general));
   assert.match(await page.locator("ol > li").first().innerText(), /危险/);
-  const general = flight.items.filter(i => !i.tags.length).length;
-  await page.getByRole("button", { name: /展开其余/ }).click();
-  assert.equal(await page.locator("ol > li").count(), general);
+  await expand();
+  assert.equal(await count(), general);
   await page.getByRole("button", { name: "带娃" }).click();
-  assert.equal(await page.locator("ol > li").count(), 7);
-  await page.getByRole("button", { name: /展开其余/ }).click();
-  assert.equal(await page.locator("ol > li").count(), general + flight.items.filter(i => i.tags.includes("带娃")).length);
+  await expand();
+  assert.equal(await count(), general + shown.filter(i => i.tags.includes("带娃")).length);
 }));
 
 test("三种表态：记录、选原因、撤销、刷新后保留", () => withPage({}, async page => {
@@ -131,9 +133,9 @@ test("过一遍：触摸右划记住、左划无关、短划和竖划不算", ()
 }));
 
 test("过一遍：连点只算一次、键盘可操作、浏览器后退回清单", () => withPage({}, async page => {
-  await page.goto(base + "#/list/microwave");
+  await page.goto(base + "#/list/foodsafe");
   await page.getByRole("button", { name: /开火前过一遍/ }).click();
-  const total = BC.lists.find(l => l.id === "microwave").items.length;
+  const total = BC.lists.find(l => l.id === "foodsafe").items.length;
   await page.getByText(`1 / ${total}`).waitFor();
   await page.evaluate(() => { const b = document.querySelector('[data-key="keep"]'); b.click(); b.click(); });
   await page.getByText(`2 / ${total}`).waitFor();
@@ -178,12 +180,12 @@ test("用户输入按纯文本显示，不会变成 HTML", () => withPage({}, as
 }));
 
 test("分享图：竖版、可下载、二维码指向本清单", () => withPage({ acceptDownloads: true }, async page => {
-  await page.goto(base + "#/list/ski");
+  await page.goto(base + "#/list/tennisbasic");
   await page.getByRole("button", { name: "分享" }).click();
   await page.addScriptTag({ path: require.resolve("jsqr") });
   const img = await page.locator("canvas").evaluate(c => ({ w: c.width, h: c.height, qr: window.jsQR(c.getContext("2d").getImageData(0, 0, c.width, c.height).data, c.width, c.height)?.data }));
   assert.ok(img.h > img.w);
-  assert.equal(img.qr, base + "l/ski.html");
+  assert.equal(img.qr, base + "l/tennisbasic.html");
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "保存图片" }).click()]);
   assert.equal(readFileSync(await download.path()).subarray(1, 4).toString(), "PNG");
 }));
@@ -285,7 +287,7 @@ test("离线可看：缓存好后断网，首页、清单和静态页都能打�
     await context.setOffline(true);
     await page.reload();
     await page.getByRole("searchbox").waitFor();
-    await page.getByRole("link", { name: /滑雪/ }).first().click();
+    await page.getByRole("link", { name: /打网球/ }).first().click();
     await page.getByRole("button", { name: /开练前过一遍/ }).waitFor();
     await page.goto(base + "l/rail.html");
     assert.match(await h1(page), /坐火车/);
@@ -313,5 +315,55 @@ test("任何页面都不把空值写成文字", () => withPage({}, async page =>
     await check("#/list/" + l.id);
     await check("#/list/" + l.id + "/run");
     await check("#/submit?list=" + l.id);
+  }
+}));
+
+// ---- 地区 ----
+const at = timezoneId => ({ timezoneId });
+const visibleTitles = page => page.locator("ol .dont").allInnerTexts();
+
+test("地区：按时区猜默认值，可切换并记住，内容不混用", () => withPage(at("Australia/Melbourne"), async page => {
+  await page.goto(base);
+  const chip = name => page.getByRole("group", { name: "你在哪里" }).getByRole("button", { name, exact: true });
+  assert.equal(await chip("澳洲").getAttribute("aria-pressed"), "true");
+  await page.getByRole("link", { name: /入境澳洲/ }).first().waitFor();
+  assert.equal(await page.getByRole("link", { name: /坐火车/ }).count(), 0);
+  await chip("中国大陆").click();
+  await page.getByRole("link", { name: /坐火车/ }).first().waitFor();
+  assert.equal(await page.getByRole("link", { name: /入境澳洲/ }).count(), 0);
+  await page.reload();
+  assert.equal(await chip("中国大陆").getAttribute("aria-pressed"), "true");
+  await chip("通用").click();
+  assert.equal(await page.getByRole("link", { name: /坐火车|入境澳洲/ }).count(), 0);
+}));
+
+test("地区：国内液体和 3C 规定不出现在澳洲版", () => withPage(at("Australia/Sydney"), async page => {
+  await page.goto(base + "#/list/flight");
+  const more = page.getByRole("button", { name: /展开其余/ });
+  if (await more.count()) await more.click();
+  const titles = (await visibleTitles(page)).join();
+  assert.doesNotMatch(titles, /3C|国内航班/);
+  assert.match(titles, /充电宝放进托运/);
+}));
+
+test("地区：分享链接带地区，打开后按链接显示", () => withPage(at("Asia/Shanghai"), async page => {
+  await page.goto(base + "l/flight.html?r=au");
+  await page.getByText("通用 + 澳洲").waitFor();
+  await page.getByRole("button", { name: "分享" }).click();
+  await page.addScriptTag({ path: require.resolve("jsqr") });
+  const qr = await page.locator("canvas").evaluate(c => window.jsQR(c.getContext("2d").getImageData(0, 0, c.width, c.height).data, c.width, c.height)?.data);
+  assert.equal(qr, base + "l/flight.html?r=au");
+}));
+
+test("地区：打开别的地区的清单会自动切过去", () => withPage(at("Asia/Shanghai"), async page => {
+  await page.goto(base + "#/list/aurent");
+  await page.getByText("通用 + 澳洲").waitFor();
+}));
+
+test("地区：每张清单在其地区里能走完过一遍", () => withPage({}, async page => {
+  for (const l of BC.lists) {
+    await page.goto(`${base}#/list/${l.id}/run`);
+    await page.getByRole("button", { name: "记住了" }).waitFor();
+    await noOverflow(page);
   }
 }));

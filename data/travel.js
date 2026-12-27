@@ -4,6 +4,7 @@
   s("czcond", "官方", "南航：旅客、行李运输总条件（2025-06-16 起施行）", "https://www.csair.com/cts-products/group1/M00/1A/19/rBtJFWkEW8mAfN3YAAeI5T3-jdE009.pdf");
   s("faabat", "官方", "美国联邦航空局 FAA：旅客与电池", "https://www.faa.gov/hazmat/packsafe/airline-passengers-and-batteries");
   s("tsapb", "官方", "美国运输安全管理局 TSA：充电宝", "https://www.tsa.gov/travel/security-screening/whatcanibring/items/power-banks");
+  s("qfpb", "官方", "澳航：备用电池与充电宝（英文）", "https://www.qantas.com/en-au/baggage/dangerous-goods/spare-batteries-and-powerbanks");
   s("icao", "媒体", "新华网：国际民航组织充电宝新规（2026-03-28）", "https://www.news.cn/world/20260328/822abdb86f8340d9aa74901b7cf07d52/c.html");
   s("mfa", "官方", "中国领事服务网：对准备出国的中国公民有哪些建议", "https://cs.mfa.gov.cn/zggmcgx/lsbhyxz/cjwd_149483/202607/t20260713_11981016.html");
   s("ceclose", "官方", "东航：机场柜台及登机口关闭时间", "https://www.ceair.com/global/static/Announcement/TravelTips/AirportInformation/checkinandaport/");
@@ -23,8 +24,8 @@
   list("flight", "travel", "坐飞机", "飞机 航班 机场 登机 行李 安检 机票 带娃 春运", [
     v("powerbank", "危险", "别把充电宝放进托运行李", "备用锂电池（含充电宝）只能随身带，起火时货舱里难处置。", "随身携带，出发前看清容量标识。", ["faabat", "tsapb", "czcond"]),
     v("ccc", "花钱", "别带没有 3C 标识的充电宝", "境内航班禁止携带无 3C、标识不清或被召回批次的充电宝。", "出发前看 3C 标识，查是否在召回批次里。", ["caac3c"]),
-    v("pbcount", "花钱", "别带超过 2 个充电宝", "国际民航组织 2026 年 3 月起的规定：每人最多 2 个。", "最多带 2 个，出发前再看一眼航司公告。", ["icao"]),
-    v("pbcharge", "危险", "别在飞机上用或充充电宝", "机上不得用充电宝给设备充电，也不得给充电宝充电。", "上机前把手机充好，充电宝全程关闭。", ["czcond", "icao"]),
+    { ...v("pbcount", "花钱", "澳航航班别超过 2 个充电宝", "澳航规定每人最多 2 个，每个不超过 100Wh。", "限带两个以内；坐别的航司先查它的规定。", ["qfpb"]), checked: "2026-12-27" },
+    v("pbcharge", "危险", "别在飞机上用或充充电宝", "机上不得用充电宝给设备充电，也不得给充电宝充电。", "上机前把手机充好，充电宝全程关闭。", ["czcond", "qfpb", "icao"]),
     v("liquid", "费时", "国内航班别随身带液体", "国内航班禁止随身带液态物品，自用化妆品、牙膏、剃须膏除外。", "液体办托运；化妆品每种限一件且容器不超过 100 毫升。", ["cecarry"]),
     v("liquidintl", "费时", "国际航班别带大瓶液体上机", "超过 100 毫升的容器，没装满也不能随身带。", "分装后放进一个最多 1 升的透明可封口袋。", ["cecarry", "tsaliq"], ["国际"]),
     v("valuables", "花钱", "别把证件和贵重物品托运", "托运时丢失或损坏，航司按一般行李限额赔。", "现金、首饰、证件放进不离身的小包。", ["czcond"]),
@@ -90,3 +91,6 @@
     v("change", "花钱", "别默认行程可以随便改", "旅行社不得擅自变更行程。", "对照合同，被擅自改动就留证投诉。", ["mct"])
   ]);
 })();
+// 只适用于中国大陆的清单和条目
+BC.only("cn", "rail", "drive", "hotel", "carrent", "tour", "flight.ccc", "flight.liquid");
+BC.only("au", "flight.pbcount");
