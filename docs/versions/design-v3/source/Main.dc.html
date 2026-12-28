@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>办事导航原型</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<style>
+body{margin:0}
+a{color:#0b6b4f}a:hover{color:#084d39}
+button{font:inherit;cursor:pointer;text-align:left;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #0b6b4f;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#f6f6f2;color:#141613;font-family:'Noto Sans SC',system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden">
+
+<header style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px 6px;min-height:44px">
+  <button onClick="{{ goHome }}" aria-label="回首页" style="background:none;border:0;padding:0;min-height:44px;font-size:17px;font-weight:900">别踩</button>
+  <span style="font-size:13px;color:#565b54">悉尼 · 新州</span>
+</header>
+
+<main style="flex:1;overflow-y:auto;padding:8px 20px 28px;display:flex;flex-direction:column;gap:14px">
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <h1 style="margin:28px 0 4px;font-size:34px;line-height:1.3;font-weight:900">你现在在办<br>哪件事？</h1>
+  <p style="margin:0 0 8px;font-size:15px;line-height:1.7;color:#565b54">答两个问题，给你一条走法：下一步做什么，哪里容易栽。</p>
+  <button onClick="{{ startRent }}" style="background:#141613;color:#fff;border:0;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:21px;font-weight:700">租房，要交钱了</span><span style="font-size:13px;color:#c9cdc6">定金、押金、合同 · 分租和整租不一样</span></button>
+  <button style="background:#fff;border:1px solid #dcded7;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:18px;font-weight:700">退租，想拿回押金</span><span style="font-size:12px;color:#565b54">原型未做</span></button>
+  <button style="background:#fff;border:1px solid #dcded7;border-radius:18px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:18px;font-weight:700">换新州驾照</span><span style="font-size:12px;color:#565b54">原型未做</span></button>
+  <label for="other" style="font-size:13px;color:#565b54;margin-top:10px">别的事？直接说</label>
+  <input id="other" type="text" placeholder="例如：打工少给了钱" style="font:inherit;font-size:16px;height:52px;box-sizing:border-box;border:0;border-bottom:2px solid #141613;background:transparent;padding:0">
+</sc-if>
+
+<sc-if value="{{ isAsk }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin:16px 0 0;font-size:24px;line-height:1.4;font-weight:900">你打算怎么住？</h1>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <sc-for list="{{ homes }}" as="h" hint-placeholder-count="4">
+      <button onClick="{{ h.pick }}" aria-pressed="{{ h.on }}" style="min-height:56px;border-radius:14px;padding:10px 16px;border:2px solid {{ h.border }};background:{{ h.bg }};display:flex;flex-direction:column;justify-content:center"><span style="font-size:16px;font-weight:700">{{ h.label }}</span><span style="font-size:12px;color:#565b54">{{ h.sub }}</span></button>
+    </sc-for>
+  </div>
+  <h2 style="margin:12px 0 0;font-size:24px;font-weight:900">走到哪一步了？</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <sc-for list="{{ stages }}" as="s" hint-placeholder-count="3">
+      <button onClick="{{ s.pick }}" aria-pressed="{{ s.on }}" style="min-height:48px;border-radius:24px;padding:0 18px;font-size:15px;border:2px solid {{ s.border }};background:{{ s.bg }}">{{ s.label }}</button>
+    </sc-for>
+  </div>
+  <button onClick="{{ goRoute }}" style="margin-top:14px;background:#141613;color:#fff;border:0;border-radius:28px;min-height:56px;text-align:center;font-size:17px;font-weight:700">看我的走法</button>
+</sc-if>
+
+<sc-if value="{{ isRoute }}" hint-placeholder-val="{{ false }}">
+  <div>
+    <h1 style="margin:8px 0 6px;font-size:26px;line-height:1.35;font-weight:900">{{ routeTitle }}</h1>
+    <button onClick="{{ startRent }}" style="background:none;border:0;padding:0;min-height:32px;font-size:13px;color:#0b6b4f;text-decoration:underline">{{ homeLabel }} · 改一下</button>
+  </div>
+  <sc-if value="{{ unprotected }}" hint-placeholder-val="{{ false }}">
+    <div role="note" style="background:#fbe9df;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.7;color:#7a2a06"><strong>押金保护很可能管不到你。</strong>寄宿、单间租客和没有书面协议的转租，不适用新州《住宅租赁法》。</div>
+  </sc-if>
+  <ol style="list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column">
+    <sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+      <li style="display:flex;gap:14px">
+        <div aria-hidden="true" style="display:flex;flex-direction:column;align-items:center;width:20px">
+          <span style="width:18px;height:18px;box-sizing:border-box;border-radius:9px;border:4px solid {{ st.ring }};background:{{ st.fill }};margin-top:16px;flex:none"></span>
+          <span style="flex:1;width:4px;background:{{ st.line }}"></span>
+        </div>
+        <button onClick="{{ st.open }}" style="flex:1;background:{{ st.card }};border:0;border-radius:14px;padding:12px 14px;margin-bottom:6px;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:12px;font-weight:700;color:#0b6b4f">{{ st.tag }}</span>
+          <span style="font-size:17px;font-weight:700;line-height:1.45">{{ st.name }}</span>
+          <span style="font-size:13px;line-height:1.6;color:#a23a0c">{{ st.hazard }}</span>
+        </button>
+      </li>
+    </sc-for>
+  </ol>
+  <p style="margin:0;font-size:12px;line-height:1.7;color:#565b54">依据：新州政府合租与分租页、新州租客工会中文页。AI 对照原文整理，未经人工审核。不是法律意见。</p>
+</sc-if>
+
+<sc-if value="{{ isStep }}" hint-placeholder-val="{{ false }}">
+  <button onClick="{{ goRoute }}" style="background:none;border:0;padding:0;min-height:44px;font-size:14px;color:#0b6b4f">‹ 回到我的走法</button>
+  <h1 style="margin:0;font-size:28px;line-height:1.35;font-weight:900">{{ cur.name }}</h1>
+  <p style="margin:0;font-size:16px;line-height:1.8">{{ cur.todo }}</p>
+  <div style="background:#fbe9df;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;color:#7a2a06">
+    <span style="font-size:12px;font-weight:700">别踩</span>
+    <span style="font-size:15px;line-height:1.7">{{ cur.hazard }}</span>
+  </div>
+  <section style="background:#fff;border:1px solid #dcded7;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0;font-size:15px">刚走过这步的人</h2><span style="font-size:11px;border:1px dashed #6b7068;border-radius:8px;padding:2px 8px;color:#565b54">版式示例 · 非真实</span></div>
+    <div style="border-top:1px solid #ecede8;padding-top:10px;font-size:14px;line-height:1.7"><span style="font-size:12px;color:#565b54">[月份] · 分租 · 顺利</span><br>[他做了什么，花了几天，结果如何]</div>
+    <div style="border-top:1px solid #ecede8;padding-top:10px;font-size:14px;line-height:1.7"><span style="font-size:12px;color:#565b54">[月份] · 分租 · 卡住了</span><br>[卡在哪，后来找了谁]</div>
+  </section>
+  <p style="margin:0;font-size:12px;color:#565b54">来源：<a href="{{ cur.src }}">{{ cur.srcName }}</a></p>
+  <button onClick="{{ goReport }}" style="background:#0b6b4f;color:#fff;border:0;border-radius:28px;min-height:56px;text-align:center;font-size:17px;font-weight:700">这步办完了</button>
+  <button style="background:transparent;border:2px solid #141613;border-radius:28px;min-height:52px;text-align:center;font-size:16px;font-weight:700">我卡住了，问一问</button>
+</sc-if>
+
+<sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+  <h1 style="margin:28px 0 0;font-size:28px;line-height:1.35;font-weight:900">顺利吗？</h1>
+  <p style="margin:0;font-size:14px;line-height:1.7;color:#565b54">点两下就行。不记名字和地址，下一个走到这步的人会看到。</p>
+  <div style="display:flex;gap:10px">
+    <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+      <button onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="flex:1;min-height:56px;border-radius:14px;text-align:center;font-weight:700;border:2px solid {{ r.border }};background:{{ r.bg }}">{{ r.label }}</button>
+    </sc-for>
+  </div>
+  <h2 style="margin:12px 0 0;font-size:17px">花了多久？</h2>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <sc-for list="{{ times }}" as="t" hint-placeholder-count="3">
+      <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="min-height:48px;border-radius:24px;padding:0 18px;border:2px solid {{ t.border }};background:{{ t.bg }}">{{ t.label }}</button>
+    </sc-for>
+  </div>
+  <button onClick="{{ finish }}" style="margin-top:20px;background:#141613;color:#fff;border:0;border-radius:28px;min-height:56px;text-align:center;font-size:17px;font-weight:700">记下，看下一步</button>
+  <button onClick="{{ finish }}" style="background:none;border:0;min-height:44px;text-align:center;font-size:14px;color:#565b54">只打勾，不分享</button>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const s = props.start || 'home';
+    this.state = { screen: s, home: 'written', stage: 'pay', step: 1, done: 0, result: null, time: null };
+  }
+  renderVals() {
+    const st = this.state;
+    const set = (o) => () => this.setState(o);
+    const chip = (on) => ({ on, border: on ? '#141613' : '#dcded7', bg: on ? '#ecefe6' : '#fff' });
+    const homeDefs = [
+      ['written', '分租一间，有书面协议', '从二房东手里租'],
+      ['verbal', '分租一间，只是口头说好', '微信聊天里约的'],
+      ['lodger', '住在房东家里', '寄宿 / 单间租客'],
+      ['whole', '整租', '直接和房东或中介签']
+    ];
+    const NSW = 'https://www.nsw.gov.au/housing-and-construction/rules/sharing-a-residential-rental-property';
+    const TU = 'https://www.tenants.org.au/chinese-simplified';
+    const unprotected = st.home === 'verbal' || st.home === 'lodger';
+    const whole = st.home === 'whole';
+    let list;
+    if (whole) {
+      list = [['整租的走法还没做', '这个原型只做了分租和寄宿。整租请先看租客工会中文资料。', '别照搬分租的规则', TU, '新州租客工会']];
+    } else {
+      list = [
+        ['看房，核实对方是谁', '实地看房。问清对方是房客还是房东，房东是否书面同意转租。', '没看到房、没核实人，别转钱', 'https://arts-media-lab.sydney.edu.au/rental-scams-on-little-red-book-international-students-lose-thousands/', '悉尼大学刊载的受骗个案报道'],
+        unprotected
+          ? ['先把约定写下来', '争取一份书面协议：租金、押金、怎么退、提前多久通知。没有书面转租协议，《住宅租赁法》不适用。', '别只留口头承诺', TU, '新州租客工会']
+          : ['看清书面协议', '确认租金、押金、起止日期和退租通知期都写在里面。', '别签空白或没写金额的协议', NSW, '新州政府：合租与分租'],
+        unprotected
+          ? ['付钱，留凭证', '转账备注写明“押金”，让对方写收据。', '别付现金不留字据', TU, '新州租客工会']
+          : ['交押金：最多 4 周房租', '让二房东通过 Rental Bonds Online 邀请你缴。对方须在收到后 10 天内交给 Fair Trading。', '别让二房东把押金留在自己账户', NSW, '新州政府：合租与分租'],
+        ['入住当天拍照', '墙面、家电、家具逐个拍，带日期，发给对方留底。', '别等退房时才想起拍', '#', '一般建议，不是官方规定'],
+        unprotected
+          ? ['退房拿钱', '按书面约定要求退还。要不回来，先向租客咨询服务问清能走哪条路。', '别以为能走 Fair Trading 的押金申请', TU, '新州租客工会']
+          : ['退房拿押金', '协议任一方都可以向 Fair Trading 申请退还押金。', '别口头答应扣款', NSW, '新州政府：合租与分租']
+      ];
+    }
+    const now = Math.min(st.stage === 'look' ? st.done : st.stage === 'pay' ? Math.max(2, st.done) : Math.max(3, st.done), list.length - 1);
+    const steps = list.map((x, i) => {
+      const past = i < now, cur = i === now;
+      return { name: x[0], hazard: '别踩：' + x[2], tag: past ? '已过' : cur ? '你在这里' : '之后',
+        ring: past || cur ? '#0b6b4f' : '#c4c8bf', fill: past ? '#0b6b4f' : '#f6f6f2',
+        line: i === list.length - 1 ? 'transparent' : past ? '#0b6b4f' : '#dcded7',
+        card: cur ? '#fff' : 'transparent', open: set({ screen: 'step', step: i }) };
+    });
+    const i = Math.min(st.step === 1 && st.screen === 'step' && this.props.start === 'step' ? now : st.step, list.length - 1);
+    const c = list[i];
+    const pickRow = (key, labels) => labels.map((label) => ({ label, pick: set({ [key]: label }), ...chip(st[key] === label) }));
+    return {
+      isHome: st.screen === 'home', isAsk: st.screen === 'ask', isRoute: st.screen === 'route', isStep: st.screen === 'step', isReport: st.screen === 'report',
+      goHome: set({ screen: 'home' }), startRent: set({ screen: 'ask' }), goRoute: set({ screen: 'route' }), goReport: set({ screen: 'report' }),
+      finish: set({ screen: 'route', done: Math.min(i + 1, list.length - 1), result: null, time: null }),
+      homes: homeDefs.map(([id, label, sub]) => ({ label, sub, pick: set({ home: id, done: 0 }), ...chip(st.home === id) })),
+      stages: [['look', '还在看房'], ['pay', '要交钱'], ['in', '已经交了']].map(([id, label]) => ({ label, pick: set({ stage: id, done: 0 }), ...chip(st.stage === id) })),
+      routeTitle: whole ? '整租' : unprotected ? '分租 / 寄宿，交钱到退房' : '分租，从看房到拿回押金',
+      homeLabel: homeDefs.find((h) => h[0] === st.home)[1],
+      unprotected, steps,
+      cur: { name: c[0], todo: c[1], hazard: c[2], src: c[3], srcName: c[4] },
+      results: pickRow('result', ['顺利', '有点波折', '卡住了']),
+      times: pickRow('time', ['当天', '几天', '两周以上'])
+    };
+  }
+}
+</script>
+</body>
+</html>
