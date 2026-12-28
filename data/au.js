@@ -22,6 +22,7 @@
   s("aubring", "官方", "ABF：能带什么入境", "https://www.abf.gov.au/entering-and-leaving-australia/can-you-bring-it-in");
   s("nswfaq", "官方", "新州政府：海外驾照新规问答", "https://www.nsw.gov.au/driving-boating-and-transport/driver-and-rider-licences/visiting-moving-nsw/visiting-from-overseas-or-interstate/new-rules-faqs");
   s("nswshare", "官方", "新州政府：合租与分租", "https://www.nsw.gov.au/housing-and-construction/rules/sharing-a-residential-rental-property");
+  s("nswtu", "专业机构", "新州租客工会：新南威尔士州租房简介（中文）", "https://www.tenants.org.au/chinese-simplified");
   s("hdpay", "官方", "澳洲政府 healthdirect：看病怎么付费", HD + "/how-do-i-pay-for-healthcare");
   s("hdbulk", "官方", "澳洲政府 healthdirect：Bulk billing", HD + "/healthcare-and-services/costs-and-financial-support/bulk-billing-for-medical-services");
   s("hducc", "官方", "澳洲政府 healthdirect：紧急护理诊所", HD + "/healthcare-and-services/emergency-and-urgent-care/urgent-care-clinics");
@@ -54,8 +55,8 @@
   ]);
 
   list("aushare", "life", "分租房间（新州）", "澳洲 分租 二房东 合租 押金 bond 新州 悉尼 租房", [
-    v("cap", "花钱", "二房东要超过 4 周押金别给", "新州分租押金不得超过 4 周租金。", "超过就拒绝，按 4 周以内交。", ["nswshare"]),
-    v("online", "花钱", "押金别让二房东自己留着", "二房东须在 10 天内交给 Fair Trading。", "让对方邀请你用 Rental Bonds Online 缴。", ["nswshare"])
+    { ...v("cap", "花钱", "二房东要超过 4 周押金别给", "分租押金上限 4 周租金。房东或管家对房屋有重大控制权的，你可能算单间租客。", "限有书面协议的转租；寄宿者、单间租客不适用。超 4 周就拒绝。", ["nswshare", "nswtu"]), checked: "2026-12-28" },
+    { ...v("online", "花钱", "押金别让二房东自己留着", "二房东须在 10 天内交给 Fair Trading。", "用 Rental Bonds Online 缴；限书面协议转租，寄宿者、单间租客除外。", ["nswshare", "nswtu"]), checked: "2026-12-28" }
   ]);
 
   list("audoctor", "life", "在澳看病", "澳洲 看病 医生 GP 急诊 救护车 Medicare 医保 牙医 bulk billing", [
@@ -102,6 +103,6 @@
     v("paid", "花钱", "转了账别只顾着自责", "尽快行动才有机会止付。", "打 000 或 131 444 报警，立刻联系银行。", ["cnausc"])
   ]);
 
-  for (const l of BC.lists) if (l.id.startsWith("au")) l.updated = "2026-12-27";
+  for (const l of BC.lists) if (l.id.startsWith("au")) l.updated = l.id === "aushare" ? "2026-12-28" : "2026-12-27";
   BC.only("au", "auentry", "audrive", "aurent", "aushare", "audoctor", "ausnake", "aubeach", "ausun", "auhome", "ausafe");
 })();

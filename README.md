@@ -6,7 +6,7 @@
 - [版本记录](docs/versions/README.md)
 - 站点地址（开启 GitHub Pages 后生效）：<https://moonironstar.github.io/collective-intelligence/>
 
-## 现状（日常场景扩充版，v0.5）
+## 现状（分租适用条件版，v0.6）
 
 纯静态网页，没有账号、服务器和统计。面向海内外华人：首页选“通用 / 中国大陆 / 澳洲”，只显示通用内容加所选地区，不同地区的规定不混在一起。默认值按设备时区猜，选过后记在本机。
 
