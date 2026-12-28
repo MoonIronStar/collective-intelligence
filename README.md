@@ -4,7 +4,7 @@
 
 - [产品需求文档](docs/PRD.md)
 - [版本记录](docs/versions/README.md)
-- 站点地址（开启 GitHub Pages 后生效）：<https://moonironstar.github.io/collective-intelligence/>
+- 站点地址：<https://moonironstar.github.io/collective-intelligence/>
 
 ## 现状（分租适用条件版，v0.6）
 
@@ -73,9 +73,9 @@ npm run check:links      # 逐个访问来源链接（要联网）
 
 ## 部署
 
-需要仓库所有者手动做一次：仓库 **Settings → Pages → Build and deployment → Deploy from a branch**，分支选 `main`、目录选 `/ (root)`。之后每次推送 `main` 即公开发布。
+GitHub Pages 已开启：从 `main` 分支的 `/ (root)` 目录发布，之后每次推送 `main` 即公开上线。整个仓库（含 `docs/`）都会公开访问到。
 
-开启后打开站点地址，用手机看一遍首页、任一清单、过一遍和分享图。改了域名或仓库名要同步改 `scripts/build.mjs` 里的 `SITE`。
+发版后打开站点地址，用手机看一遍首页、任一清单、过一遍和分享图。改了域名或仓库名要同步改 `scripts/build.mjs` 里的 `SITE`。
 
 ## 试用脚本与过关标准
 
@@ -97,7 +97,6 @@ PRD 里程碑 1：**5 个人试用，不用解释就会划**。
 
 **需要仓库所有者做**
 
-- 开启 GitHub Pages（见“部署”）。
 - 抽查内容，尤其是“伤身”“危险”级条目；PRD 要求这类内容发布前由人把关，目前还没有人看过。
 - 做上面的 5 人试用。
 - 产品名「别踩」的商标和域名查重。
