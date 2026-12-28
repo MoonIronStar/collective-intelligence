@@ -15,7 +15,8 @@ function playwright() {
 }
 const { chromium, devices } = playwright();
 const BC = loadData();
-const PHONE = devices["iPhone 13"];
+// 网站按设备时区猜默认地区；测试固定用 UTC，结果不随跑测试的机器变。要测地区的用例自己覆盖 timezoneId
+const PHONE = { ...devices["iPhone 13"], timezoneId: "UTC" };
 const NARROW = { ...PHONE, viewport: { width: 320, height: 568 } };
 let server, base, browser;
 before(async () => { ({ server, url: base } = await serve()); browser = await chromium.launch(); });
@@ -78,7 +79,7 @@ test("搜不到：许愿只存本机，明说不会自动提交", () => withPage
   assert.equal(d[0].kind, "wish");
 }));
 
-test("清单页：危险排最前、默认最多 7 条、展开、情境筛选", () => withPage({ timezoneId: "UTC" }, async page => {
+test("清单页：危险排最前、默认最多 7 条、展开、情境筛选", () => withPage({}, async page => {
   const flight = BC.lists.find(l => l.id === "flight");
   const shown = flight.items.filter(i => i.region === "all");
   const count = () => page.locator("ol > li").count();
