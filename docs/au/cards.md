@@ -142,9 +142,10 @@
 
 *租房 · 新州*
 
+- 适用：有书面协议的转租租户。**不适用**：寄宿者和单间租客（房东、住家经理或看护人对房屋有重大控制权的住法，另有规则）、没有书面协议的转租租户。（2026-12-28 补核）
 - 为什么：新州规定，分租时二房东（head tenant）收的押金不得超过 4 周租金，收到后 10 天内交给 NSW Fair Trading，不能放在自己账户里。
 - 改成：让对方用 Rental Bonds Online 邀请你缴押金。
-- 来源：[新州政府：合租与分租](https://www.nsw.gov.au/housing-and-construction/rules/sharing-a-residential-rental-property)
+- 来源：[新州政府：合租与分租](https://www.nsw.gov.au/housing-and-construction/rules/sharing-a-residential-rental-property)、[新州租客工会：租房简介（中文）](https://www.tenants.org.au/chinese-simplified)
 - 发到群里问一句：第一次分租房，押金是怎么给的、拿回来了吗？
 
 ## 17. 紫外线到 3 别不防晒
